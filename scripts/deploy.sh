@@ -30,7 +30,7 @@ show_help() {
 
 # 默认值
 DEPLOY_TYPE=""
-PORT=7860
+PORT=6069
 ENV_FILE=".env"
 
 # 解析命令行参数

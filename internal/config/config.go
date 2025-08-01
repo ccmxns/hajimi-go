@@ -76,7 +76,7 @@ func Load() (*Config, error) {
 
 	cfg := &Config{
 		// 默认值
-		Port:        getEnvAsInt("PORT", 7860),
+		Port:        getEnvAsInt("PORT", 6069),
 		Environment: getEnv("ENVIRONMENT", "development"),
 		LogLevel:    getEnv("LOG_LEVEL", "info"),
 

@@ -29,7 +29,7 @@ COPY --from=builder /app/main .
 # COPY --from=builder /app/web ./web
 
 # 暴露端口
-EXPOSE 7860
+EXPOSE 6069
 
 # 设置环境变量
 ENV GIN_MODE=release

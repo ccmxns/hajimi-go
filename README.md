@@ -47,8 +47,8 @@ docker-compose up -d
 ```
 
 4. **访问服务**
-- Web界面: http://localhost:7860
-- API接口: http://localhost:7860/v1
+- Web界面: http://localhost:6069
+- API接口: http://localhost:6069/v1
 
 ### 本地开发部署
 
@@ -77,7 +77,7 @@ go run cmd/server/main.go
 
 | 变量名 | 默认值 | 说明 |
 |--------|--------|------|
-| `PORT` | 7860 | 服务端口 |
+| `PORT` | 6069 | 服务端口 |
 | `PASSWORD` | 123 | API访问密码 |
 | `GEMINI_API_KEYS` | - | Gemini API密钥（逗号分隔） |
 | `MAX_REQUESTS_PER_MINUTE` | 30 | 每分钟最大请求数 |
@@ -91,7 +91,7 @@ go run cmd/server/main.go
 
 ### 聊天完成
 ```bash
-curl -X POST http://localhost:7860/v1/chat/completions \
+curl -X POST http://localhost:6069/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer your_password" \
   -d '{
@@ -104,7 +104,7 @@ curl -X POST http://localhost:7860/v1/chat/completions \
 
 ### 模型列表
 ```bash
-curl http://localhost:7860/v1/models \
+curl http://localhost:6069/v1/models \
   -H "Authorization: Bearer your_password"
 ```
 
@@ -156,7 +156,7 @@ docker build -t hajimi-go .
 ```bash
 docker run -d \
   --name hajimi-go \
-  -p 7860:7860 \
+  -p 6069:6069 \
   -e GEMINI_API_KEYS="your_api_keys" \
   -e PASSWORD="your_password" \
   hajimi-go
