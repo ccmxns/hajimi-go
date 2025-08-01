@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  hajimi-go:
+    build: .
+    container_name: hajimi-go-app
+    ports:
+      - "7860:7860"
+    environment:
+      - PORT=7860
+      - ENVIRONMENT=production
+      - LOG_LEVEL=info
+      - TZ=Asia/Shanghai
+      
+      # 从.env文件加载其他环境变量
+      - PASSWORD=${PASSWORD:-123}
+      - WEB_PASSWORD=${WEB_PASSWORD:-}
+      - GEMINI_API_KEYS=${GEMINI_API_KEYS:-}
+      - INVALID_API_KEYS=${INVALID_API_KEYS:-}
+      
+      # 限流配置
+      - MAX_REQUESTS_PER_MINUTE=${MAX_REQUESTS_PER_MINUTE:-30}
+      - MAX_REQUESTS_PER_DAY_PER_IP=${MAX_REQUESTS_PER_DAY_PER_IP:-600}
+      - API_KEY_DAILY_LIMIT=${API_KEY_DAILY_LIMIT:-100}
+      
+      # 流式传输配置
+      - FAKE_STREAMING=${FAKE_STREAMING:-true}
+      - FAKE_STREAMING_INTERVAL=${FAKE_STREAMING_INTERVAL:-1.0}
+      
+      # 并发配置
+      - CONCURRENT_REQUESTS=${CONCURRENT_REQUESTS:-1}
+      - INCREASE_CONCURRENT_ON_FAILURE=${INCREASE_CONCURRENT_ON_FAILURE:-0}
+      - MAX_CONCURRENT_REQUESTS=${MAX_CONCURRENT_REQUESTS:-3}
+      
+      # 缓存配置
+      - CACHE_EXPIRY_TIME=${CACHE_EXPIRY_TIME:-21600}
+      - MAX_CACHE_ENTRIES=${MAX_CACHE_ENTRIES:-500}
+      - CALCULATE_CACHE_ENTRIES=${CALCULATE_CACHE_ENTRIES:-6}
+      - PRECISE_CACHE=${PRECISE_CACHE:-false}
+      
+      # Vertex AI配置
+      - ENABLE_VERTEX=${ENABLE_VERTEX:-false}
+      - GOOGLE_CREDENTIALS_JSON=${GOOGLE_CREDENTIALS_JSON:-}
+      - ENABLE_VERTEX_EXPRESS=${ENABLE_VERTEX_EXPRESS:-false}
+      - VERTEX_EXPRESS_API_KEY=${VERTEX_EXPRESS_API_KEY:-}
+      
+      # 搜索配置
+      - SEARCH_MODE=${SEARCH_MODE:-false}
+      - SEARCH_PROMPT=${SEARCH_PROMPT:-（使用搜索工具联网搜索，需要在content中结合搜索内容）}
+      
+      # 随机字符串配置
+      - RANDOM_STRING=${RANDOM_STRING:-true}
+      - RANDOM_STRING_LENGTH=${RANDOM_STRING_LENGTH:-5}
+      
+      # 其他配置
+      - MAX_EMPTY_RESPONSES=${MAX_EMPTY_RESPONSES:-5}
+      - BLOCKED_MODELS=${BLOCKED_MODELS:-}
+      - WHITELIST_MODELS=${WHITELIST_MODELS:-}
+      - WHITELIST_USER_AGENT=${WHITELIST_USER_AGENT:-}
+      - PUBLIC_MODE=${PUBLIC_MODE:-false}
+      - DASHBOARD_URL=${DASHBOARD_URL:-}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
+      
+      # 存储配置
+      - ENABLE_STORAGE=${ENABLE_STORAGE:-false}
+      - STORAGE_DIR=${STORAGE_DIR:-/hajimi/settings/}
+      
+      # 代理配置（如果需要）
+      # - HTTP_PROXY=${HTTP_PROXY:-}
+      # - HTTPS_PROXY=${HTTPS_PROXY:-}
+    
+    volumes:
+      # 数据持久化
+      - ./settings:/hajimi/settings
+    
+    restart: unless-stopped
+    
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:7860/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # 可选：添加Redis用于缓存和速率限制
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: hajimi-redis
+  #   restart: unless-stopped
+  #   volumes:
+  #     - redis_data:/data
+  #   command: redis-server --appendonly yes
+
+# volumes:
+#   redis_data:
